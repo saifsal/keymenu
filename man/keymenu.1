@@ -1,0 +1,110 @@
+.TH KEYMENU 1 "2026-11-26" "keymenu VERSION" "User Commands"
+.SH NAME
+keymenu \- dmenu KeePass/KDBX password menu
+.SH SYNOPSIS
+.B keymenu
+.RI [ options ]
+.br
+.B keymenu
+.B \-\-db
+.I PATH
+.RI [ options ]
+.br
+.B KEYMENU_DB=\fIPATH\fP keymenu
+.RI [ options ]
+.SH DESCRIPTION
+.B keymenu
+unlocks a KeePass database, lets you pick an entry with
+.BR dmenu (1)
+using group-aware paths, then always shows an action menu (Password,
+optional OTP / custom fields / attachments, Edit, Delete) with the
+entry username as the dmenu prompt. Secrets are placed on the X11
+CLIPBOARD by a short-lived forked child (main process exits after
+selection) with a timed clear. There is no long-running daemon and no
+KeePassXC dependency.
+.SH OPTIONS
+.TP
+.BI \-\-db " PATH"
+Path to the database file (default
+.IR $XDG_CONFIG_HOME/keymenu/database.kdbx ,
+falling back to
+.IR ~/.config/keymenu/database.kdbx
+when \fBXDG_CONFIG_HOME\fP is unset).
+Alternatively set \fBKEYMENU_DB\fP.
+.TP
+.BI \-\-keyfile " PATH"
+Path to the keyfile (default
+.IR $XDG_CONFIG_HOME/keymenu/keyfile.keyx ,
+falling back to
+.IR ~/.config/keymenu/keyfile.keyx
+when \fBXDG_CONFIG_HOME\fP is unset; used when that file exists).
+Alternatively set \fBKEYMENU_KEYFILE\fP.
+.TP
+.BI \-\-password\-flag " FLAG"
+dmenu password flag (default: auto\-detect \fB\-P\fP, including grouped
+\fB[\-bfiPv]\fP). Or \fBKEYMENU_DMENU_PASSWORD_FLAG\fP.
+.TP
+.B \-\-visible\-password
+Allow unmasked password entry when no password mode is available.
+.TP
+.B \-\-force\-password
+Always prompt for a master password, even when a keyfile is configured.
+Without this flag, a keyfile alone skips the password prompt.
+.TP
+.BI \-\-ttl " SECS"
+Clipboard ownership lifetime in seconds (default 45). Also
+\fBKEYMENU_CLIPBOARD_TTL\fP.
+.TP
+.BI \-\-dmenu " CMD"
+dmenu executable (default \fBdmenu\fP). Also \fBKEYMENU_DMENU\fP.
+.TP
+.BR \-h ", " \-\-help
+Print usage.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Base directory for default database and keyfile paths. When unset or
+empty, \fB$HOME/.config\fP is used.
+.TP
+.B KEYMENU_DB
+Database path (overrides the XDG default).
+.TP
+.B KEYMENU_KEYFILE
+Keyfile path (overrides the XDG default).
+.TP
+.B KEYMENU_DMENU
+Override dmenu binary.
+.TP
+.B KEYMENU_CLIPBOARD_TTL
+Clipboard TTL in seconds.
+.TP
+.B DISPLAY
+Required for interactive use (dmenu, clipboard).
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/keymenu/database.kdbx
+.br
+.I ~/.config/keymenu/database.kdbx
+Default database (XDG path, else under \fB$HOME/.config\fP) when neither
+\fB\-\-db\fP nor \fBKEYMENU_DB\fP is set.
+.TP
+.I $XDG_CONFIG_HOME/keymenu/keyfile.keyx
+.br
+.I ~/.config/keymenu/keyfile.keyx
+Default keyfile (XDG path, else under \fB$HOME/.config\fP) when that file
+exists and neither \fB\-\-keyfile\fP nor \fBKEYMENU_KEYFILE\fP is set.
+.PP
+Saves use a temporary sibling file then \fBrename\fP(2). Backup vaults
+before editing: \fBsave_kdbx4\fP is experimental and upgrades KDBX 3.1 to 4.
+.SH RUNTIME DEPENDENCIES
+dmenu on PATH; libX11.so.6.
+.SH SEE ALSO
+.BR dmenu (1)
+.SH NOTES
+With a keyfile, the master\-password prompt is skipped unless
+\fB\-\-force\-password\fP. Password prompts require dmenu \fB\-P\fP
+(or \fB\-\-visible\-password\fP).
+Delete uses the recycle bin when enabled; otherwise records deleted_objects.
+KDBX3\(->KDBX4 asks for confirmation before save.
+Build against system X libs via pkg-config; do not enable
+\fB\-C prefer\-dynamic\fP for normal installs.
